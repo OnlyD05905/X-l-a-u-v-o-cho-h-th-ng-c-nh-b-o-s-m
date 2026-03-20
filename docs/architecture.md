@@ -7,17 +7,24 @@ Hệ thống được thiết kế theo mô hình **Pipeline (Đường ống)**
 
 ```mermaid
 graph LR
-    A1[Dataset LANL (.gz)] --> B{Streamer Selector}
-    A2[Live Network (Wi-Fi/Eth)] --> B
+    A1[Dataset LANL] --> B{Streamer Selector}
+    A2[Live Network] --> B
     B -->|Offline| C1[LogStreamer]
     B -->|Real-time| C2[LivePacketStreamer]
     C1 & C2 --> D(Preprocessor/Normalizer)
+    
+    R[(rules.json)] -.-> E
+    
     D --> E{Detection Engine}
-    E -->|Stateful| F1[Signature Detector V2]
+    E -->|Stateful| F1[Signature Detector]
+    
+    M[(ai_model.pkl)] <--> F2
     E -->|AI/ML| F2[Anomaly Detector]
+    
     F1 & F2 --> G[Alert Manager]
     G --> H[(SQLite Database)]
-    H -.-> I[Web Dashboard]
+    H -.->|Background Watcher| W(Flask SocketIO)
+    W ==>|WebSocket Real-time| I[Web Dashboard]
 ```
 ## 2. Chi tiết các Module
 
@@ -57,4 +64,4 @@ graph LR
 
 
 ## E. Visualization (src/dashboard.py)
-**Dashboard Flask tự động refresh (3s) để hiển thị các cuộc tấn công đang diễn ra ngay lập tức.**
+**Dashboard Flask tích hợp SocketIO:** Sử dụng một luồng ngầm (Background Watcher) liên tục giám sát SQLite. Khi có cảnh báo mới, hệ thống bắn sự kiện (emit) qua WebSocket lên Frontend, giúp giao diện chớp sáng và cập nhật cảnh báo ngay lập tức mà không cần F5.

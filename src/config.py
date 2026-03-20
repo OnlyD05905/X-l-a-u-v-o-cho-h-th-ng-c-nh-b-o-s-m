@@ -26,4 +26,4 @@ DEFAULT_RUN_MODE = 'LIVE'
 TSHARK_PATH = r"D:\Desktop\Computer_Network\App_hot\Wireshark\tshark.exe"
 
 # Tên Card mạng hoặc Index (Số 5 là Wi-Fi của bạn)
-LIVE_INTERFACE = '4'
+LIVE_INTERFACE = '5'

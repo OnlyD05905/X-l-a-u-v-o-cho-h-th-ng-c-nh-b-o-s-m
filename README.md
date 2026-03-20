@@ -10,7 +10,8 @@ Dự án mô phỏng một trung tâm S.O.C (Security Operations Center) thu nh�
 * **High Performance:** Core xử lý ~80.000 sự kiện/giây trên máy cá nhân nhờ kỹ thuật Chunking.
 * **Detection Engine:** Hệ thống phát hiện tấn công dạng Plugin (Signature & Anomaly).
 * **Alert Storage:** Lưu trữ lịch sử cảnh báo vĩnh viễn với SQLite (`alerts.db`).
-* **Live Dashboard:** Giao diện Web (Dark Mode) hiển thị cảnh báo thời gian thực (Auto-refresh).
+* **Live Dashboard:** Giao diện Web (Dark Mode) hiển thị cảnh báo **Real-time 100% bằng WebSocket**, không cần tải lại trang.
+* **Smart AI & Config:** Tích hợp AI có khả năng lưu trữ mô hình (Persistence) và bộ luật linh hoạt định nghĩa ngoài (`rules.json`).
 
 ## 📂 Tài liệu dự án (Documentation)
 Để tránh thông tin quá tải, chi tiết kỹ thuật được chia nhỏ tại thư mục `docs/`:
@@ -51,6 +52,8 @@ python src/main.py
 
 MULTI-INPUT_HANDLE/
 ├── alert.db                # Database lưu trữ cảnh báo (SQLite)
+├── rules.json              # [MỚI] File cấu hình luật linh hoạt
+├── ai_model.pkl            # [MỚI] Trí nhớ của AI (Isolation Forest)
 ├── data/raw/               # Nơi chứa dataset (.gz)
 ├── docs/                   # Tài liệu kỹ thuật
 ├── src/                    # Source code chính

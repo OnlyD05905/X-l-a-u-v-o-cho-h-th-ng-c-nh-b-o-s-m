@@ -1,35 +1,64 @@
 import time
+import json
+import os
 from ai_engine import AnomalyDetector 
 from interfaces import BaseDetector
 
 # --- 2. Signature Detector (Bộ phát hiện theo luật - Nâng cấp V3 - TCP Analysis) ---
 class SignatureBasedDetector(BaseDetector):
-    def __init__(self):
-        # CẤU HÌNH LUẬT
-        self.rules = {
-            'suspicious_auth': {'ANONYMOUS LOGON', 'guest', 'administrator'},
-            'red_team_tools': {
-                'mimikatz', 'powershell', 'psexec', 'remotepsexec', 
-                'procdump', 'net', 'dsquery', 'whoami', 'tasklist', 'nmap'
-            },
-            'critical_ports': {
-                22: 'SSH', 3389: 'RDP', 445: 'SMB', 23: 'Telnet', 21: 'FTP'
-            },
-            'exfiltration_threshold': 10 * 1024 * 1024,
-            
-            # [CŨ] Chữ ký Scan
-            'scan_signatures': {
-                0: 'Null Scan (Stealth Recon)',
-                41: 'Xmas Scan (OS Fingerprinting)'
-            },
-
-            # [MỚI - NGÀY 5] Cấu hình chống DoS
-            'syn_flood_threshold': 100, # Cho phép tối đa 100 gói SYN/giây
-        }
+    def __init__(self, rule_path='rules.json'):
+        # 1. Đường dẫn tới file luật
+        self.rule_path = rule_path
+        
+        # 2. Gọi hàm load luật
+        self.rules = self._load_rules()
 
         # [MỚI] Bộ nhớ tạm để đếm gói tin (Stateful Memory)
-        # Cấu trúc: { 'IP_Source': {'count': 0, 'start_time': 170000...} }
         self.syn_tracker = {}
+    def _load_rules(self):
+        """Hàm đọc file JSON và chuẩn hóa kiểu dữ liệu"""
+        default_rules = {
+            'suspicious_auth': {'ANONYMOUS LOGON', 'guest', 'administrator'},
+            'red_team_tools': {'mimikatz', 'nmap'},
+            'critical_ports': {22: 'SSH', 3389: 'RDP'},
+            'exfiltration_threshold': 10485760,
+            'scan_signatures': {0: 'Null Scan', 41: 'Xmas Scan'},
+            'syn_flood_threshold': 100
+        }
+
+        # Nếu file không tồn tại, dùng mặc định
+        if not os.path.exists(self.rule_path):
+            print(f"[WARNING] Không tìm thấy {self.rule_path}. Sử dụng luật mặc định.")
+            return default_rules
+
+        try:
+            with open(self.rule_path, 'r') as f:
+                raw_rules = json.load(f)
+
+            # --- CHUẨN HÓA DỮ LIỆU (Type Casting) ---
+            processed_rules = {}
+            
+            # Chuyển List thành Set để tăng tốc độ tìm kiếm (O(1) thay vì O(n))
+            processed_rules['suspicious_auth'] = set(raw_rules.get('suspicious_auth', []))
+            processed_rules['red_team_tools'] = set(raw_rules.get('red_team_tools', []))
+            
+            processed_rules['exfiltration_threshold'] = raw_rules.get('exfiltration_threshold', 10485760)
+            processed_rules['syn_flood_threshold'] = raw_rules.get('syn_flood_threshold', 100)
+
+            # Chuyển Key của chuỗi thành số nguyên (int) để so khớp với code bên dưới
+            processed_rules['critical_ports'] = {
+                int(k): v for k, v in raw_rules.get('critical_ports', {}).items()
+            }
+            processed_rules['scan_signatures'] = {
+                int(k): v for k, v in raw_rules.get('scan_signatures', {}).items()
+            }
+
+            print(f"[INFO] Đã load cấu hình luật thành công từ {self.rule_path}")
+            return processed_rules
+
+        except Exception as e:
+            print(f"[ERROR] Lỗi đọc file JSON: {e}. Chuyển về luật mặc định.")
+            return default_rules
 
     def detect(self, log):
         source = log.get('Log_Source')

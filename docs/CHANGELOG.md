@@ -56,3 +56,12 @@
 - **Configuration:** Tách cấu hình Interface mạng ra file `config.py` để dễ dàng chuyển đổi giữa các máy.
 - **Fix:** Khắc phục lỗi binding sai Interface khiến Tshark không bắt được gói tin trên Windows.
 - **Performance:** Tối ưu hóa việc in log Debug, giảm nhiễu khi hệ thống chạy ở tốc độ cao.
+
+
+## Phase 10: System Optimization & Real-time Upgrade 
+### Added
+- External Rule Configuration: Tách toàn bộ luật định dạng tĩnh ra file `rules.json` riêng biệt.
+- AI Model Persistence: Khả năng lưu và khôi phục "trí nhớ" cho mô hình Isolation Forest thông qua `ai_model.pkl`.
+- Real-time WebSockets: Tích hợp thư viện `flask-socketio`, thay thế thẻ meta refresh bằng kết nối WebSocket thời gian thực cho Dashboard.
+### Changed
+- Refactor logic của `SignatureBasedDetector` để tự động fallback về luật mặc định nếu file `rules.json` bị lỗi.

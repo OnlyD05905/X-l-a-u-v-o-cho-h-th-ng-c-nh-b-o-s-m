@@ -1,0 +1,22 @@
+{
+    "suspicious_auth": [
+        "ANONYMOUS LOGON", "guest", "administrator"
+    ],
+    "red_team_tools": [
+        "mimikatz", "powershell", "psexec", "remotepsexec", 
+        "procdump", "net", "dsquery", "whoami", "tasklist", "nmap", "ngrok"
+    ],
+    "critical_ports": {
+        "22": "SSH", 
+        "3389": "RDP", 
+        "445": "SMB", 
+        "23": "Telnet", 
+        "21": "FTP"
+    },
+    "exfiltration_threshold": 10485760,
+    "scan_signatures": {
+        "0": "Null Scan (Stealth Recon)",
+        "41": "Xmas Scan (OS Fingerprinting)"
+    },
+    "syn_flood_threshold": 100
+}

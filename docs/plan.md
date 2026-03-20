@@ -72,3 +72,13 @@ Dự án xây dựng hệ thống giám sát an ninh mạng (S.O.C) với khả 
 
 ---
 *Last updated: 28/01/2026*
+
+
+## Phase 10: System Optimization & Real-time Upgrade (Mới hoàn thành)
+*Mục tiêu: Tối ưu hóa kiến trúc code, giữ trí nhớ cho AI và biến Dashboard thành Real-time đích thực.*
+
+- [x] **Task 32:** **[Architecture]** Decoupling (Tách rời cấu hình): Chuyển toàn bộ luật tĩnh từ code Python sang file `rules.json` độc lập để dễ bảo trì.
+- [x] **Task 33:** **[AI Engine]** Model Persistence: Sử dụng `pickle` để lưu trữ mô hình AI (`ai_model.pkl`) xuống ổ cứng, giúp AI "nhớ" được dữ liệu thay vì học lại từ đầu mỗi lần khởi động.
+- [x] **Task 34:** **[Dashboard]** WebSocket Integration: Tích hợp `Flask-SocketIO` và Background Watcher Thread. Thay thế cơ chế auto-refresh lỗi thời bằng luồng đẩy dữ liệu Real-time mượt mà (không giật trang).
+
+*Last updated: 23/03/2026*
