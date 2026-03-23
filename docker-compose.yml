@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  # Lõi 1: Hệ thống AI & Bắt gói tin
+  soc-engine:
+    build: .
+    container_name: soc-engine
+    command: python src/main.py
+    # network_mode "host" giúp Container dùng chung card mạng với máy chủ thực tế
+    network_mode: "host" 
+    environment:
+      # Trên Linux mặc định card mạng thường là eth0 hoặc any
+      - LIVE_INTERFACE=eth0 
+    volumes:
+      # Chia sẻ thư mục hiện tại vào /app trong máy ảo
+      # Giúp file alert.db và ai_model.pkl sinh ra trong ảo nhưng lưu ở máy thật
+      - .:/app 
+
+  # Lõi 2: Giao diện Web Real-time
+  soc-dashboard:
+    build: .
+    container_name: soc-dashboard
+    command: python src/dashboard.py
+    ports:
+      - "5000:5000" # Ánh xạ cổng 5000 ra ngoài trình duyệt
+    volumes:
+      - .:/app
+    depends_on:
+      - soc-engine # Bắt buộc Dashboard phải chờ Engine khởi động trước

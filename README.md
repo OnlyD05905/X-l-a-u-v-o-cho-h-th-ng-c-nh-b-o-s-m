@@ -12,6 +12,7 @@ Dự án mô phỏng một trung tâm S.O.C (Security Operations Center) thu nh�
 * **Alert Storage:** Lưu trữ lịch sử cảnh báo vĩnh viễn với SQLite (`alerts.db`).
 * **Live Dashboard:** Giao diện Web (Dark Mode) hiển thị cảnh báo **Real-time 100% bằng WebSocket**, không cần tải lại trang.
 * **Smart AI & Config:** Tích hợp AI có khả năng lưu trữ mô hình (Persistence) và bộ luật linh hoạt định nghĩa ngoài (`rules.json`).
+* **1-Click Deployment:** Toàn bộ hệ thống được đóng gói hoàn chỉnh bằng **Docker & Docker Compose**, loại bỏ hoàn toàn rắc rối về môi trường hay cài đặt phụ thuộc.
 
 ## 📂 Tài liệu dự án (Documentation)
 Để tránh thông tin quá tải, chi tiết kỹ thuật được chia nhỏ tại thư mục `docs/`:
@@ -47,10 +48,19 @@ pip install -r requirements.txt
 python src/main.py
 ```
 
+### Cách chạy dự án siêu tốc (Khuyên dùng)
+Yêu cầu hệ thống đã cài đặt sẵn [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+Mở Terminal tại thư mục gốc và chạy lệnh duy nhất:
+```bash
+docker compose up --build
+
 ## Cấu trúc thư mục
 ```text
 
 MULTI-INPUT_HANDLE/
+├── docker-compose.yml      # [MỚI] File điều phối khởi chạy hệ thống
+├── Dockerfile              # [MỚI] Bản thiết kế môi trường Linux & Python
+├── .dockerignore           # [MỚI] Bộ lọc tối ưu hóa dung lượng Build
 ├── alert.db                # Database lưu trữ cảnh báo (SQLite)
 ├── rules.json              # [MỚI] File cấu hình luật linh hoạt
 ├── ai_model.pkl            # [MỚI] Trí nhớ của AI (Isolation Forest)

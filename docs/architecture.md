@@ -65,3 +65,10 @@ graph LR
 
 ## E. Visualization (src/dashboard.py)
 **Dashboard Flask tích hợp SocketIO:** Sử dụng một luồng ngầm (Background Watcher) liên tục giám sát SQLite. Khi có cảnh báo mới, hệ thống bắn sự kiện (emit) qua WebSocket lên Frontend, giúp giao diện chớp sáng và cập nhật cảnh báo ngay lập tức mà không cần F5.
+
+## F. Deployment Architecture (Docker)
+
+Hệ thống được thiết kế theo kiến trúc Microservices cơ bản thông qua **Docker Compose**:
+* **Service 1 (`soc-engine`):** Chạy ngầm `main.py`, gắn trực tiếp vào card mạng ảo (network_mode: "host" hoặc map interface) để bắt luồng dữ liệu sống.
+* **Service 2 (`soc-dashboard`):** Chạy `dashboard.py` sử dụng Flask-SocketIO, mở cổng 5000 ra môi trường máy chủ vật lý.
+* **Shared Volumes:** Hai container giao tiếp với nhau qua Shared Volume (ánh xạ thư mục gốc), cho phép `soc-engine` ghi dữ liệu vào `alert.db` và `soc-dashboard` đọc dữ liệu đó theo thời gian thực để đẩy lên Web.

@@ -70,7 +70,7 @@ class LiveStreamer:
                         # Tshark trả về dạng string hex, ta giữ nguyên để xử lý sau
                         tcp_flags = tcp_layer.get('tcp_tcp_flags', '0x0000')
                         # --- [THÊM DÒNG NÀY ĐỂ DEBUG] ---
-                        print(f"[DEBUG] Packet detected! Flags: {tcp_flags} | IP: {src_ip} -> {dst_ip}")
+                        # print(f"[DEBUG] Packet detected! Flags: {tcp_flags} | IP: {src_ip} -> {dst_ip}")
                         # tcp_flags ='0x0000'
                     elif 'udp' in layers:
                         protocol = 'UDP'

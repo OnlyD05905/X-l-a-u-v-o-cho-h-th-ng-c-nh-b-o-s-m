@@ -1,35 +1,34 @@
 import os
-import pickle # Thư viện dùng để đóng gói object Python ra file
+import pickle
 import numpy as np
 from sklearn.ensemble import IsolationForest
 from interfaces import BaseDetector
 
 class AnomalyDetector(BaseDetector):
-    def __init__(self, training_size=1000, contamination=0.1, model_path='ai_model.pkl'):
+    # Hạ contamination xuống 0.001 (Chỉ bắt 0.1% dữ liệu quái dị nhất)
+    # Giảm training_size xuống 10000 là đủ vì ta đã lọc dữ liệu rác
+    def __init__(self, training_size=10000, contamination=0.001, model_path='ai_model.pkl'):
         self.training_size = training_size
         self.model_path = model_path
         self.training_data = []
         
+        # Quay về 1D nhưng chất lượng hơn
         self.features = ['Byte_Count']
 
-        # --- LOGIC KHÔI PHỤC TRÍ NHỚ ---
         if os.path.exists(self.model_path):
-            # Nếu đã có file model từ lần chạy trước -> Load lên não
             try:
                 with open(self.model_path, 'rb') as f:
                     self.model = pickle.load(f)
                 self.is_trained = True
                 print(f"[AI] Đã khôi phục mô hình từ {self.model_path} (Sẵn sàng dự đoán).")
             except Exception as e:
-                print(f"[AI] Lỗi khi đọc model cũ: {e}. Sẽ tạo model mới.")
+                print(f"[AI] Lỗi khi đọc model cũ: {e}")
                 self._init_new_model(contamination)
         else:
-            # Nếu là lần chạy đầu tiên -> Tạo model mới hoàn toàn
             self._init_new_model(contamination)
 
     def _init_new_model(self, contamination):
-        """Hàm phụ trợ để tạo model IsolationForest mới"""
-        print("[AI] Khởi tạo mô hình mới (Chưa được train).")
+        print(f"[AI] Khởi tạo mô hình mới - Chưa được train.")
         self.model = IsolationForest(n_estimators=100, contamination=contamination, random_state=42)
         self.is_trained = False
 
@@ -38,6 +37,12 @@ class AnomalyDetector(BaseDetector):
             return None
         try:
             byte_count = int(log.get('Byte_Count', 0))
+            
+            # [BÍ QUYẾT MỚI] Bỏ qua các gói tin điều khiển bé xíu (ACK, SYN)
+            # Chỉ cho AI học và xét duyệt các gói tin có mang dữ liệu (> 100 Bytes)
+            if byte_count < 100:
+                return None
+                
             return [byte_count] 
         except:
             return None
@@ -45,38 +50,38 @@ class AnomalyDetector(BaseDetector):
     def detect(self, log):
         alerts = []
         features = self._extract_features(log)
+        
+        # Nếu là gói tin rác (None), bỏ qua luôn không làm gì cả
         if not features:
             return []
 
-        # --- GIAI ĐOẠN HỌC (TRAINING PHASE) ---
+        # --- GIAI ĐOẠN HỌC ---
         if not self.is_trained:
             self.training_data.append(features)
             
-            # Đủ dữ liệu thì tiến hành Train
             if len(self.training_data) >= self.training_size:
-                print(f"\n[AI] Đang huấn luyện Isolation Forest với {self.training_size} mẫu...")
+                print(f"\n[AI] Đang huấn luyện mô hình với {self.training_size} gói dữ liệu CHẤT LƯỢNG CAO...")
                 self.model.fit(self.training_data)
                 self.is_trained = True
                 
-                # [MỚI] LƯU MODEL XUỐNG Ổ CỨNG SAU KHI HỌC XONG
                 try:
                     with open(self.model_path, 'wb') as f:
                         pickle.dump(self.model, f)
                     print(f"[AI] Huấn luyện xong! Đã lưu não bộ vào {self.model_path}.")
                 except Exception as e:
-                    print(f"[AI] Lỗi khi lưu model: {e}")
+                    pass
                 
-                self.training_data = [] # Xóa RAM
+                self.training_data = [] 
             return []
 
-        # --- GIAI ĐOẠN DỰ ĐOÁN (PREDICTION PHASE) ---
+        # --- GIAI ĐOẠN DỰ ĐOÁN ---
         prediction = self.model.predict([features])
         if prediction[0] == -1:
             score = self.model.decision_function([features])[0]
             alerts.append({
                 'title': 'Traffic Anomaly Detected (AI)',
                 'severity': 'MEDIUM',
-                'description': f"Unusual data volume detected by AI. Anomaly Score: {score:.4f}",
+                'description': f"Bất thường dữ liệu! Dung lượng: {features[0]} Bytes. Score: {score:.4f}",
                 'log_data': log
             })
             

@@ -1,0 +1,33 @@
+# 1. Bỏ qua Môi trường ảo (Bất kể tên là gì)
+venv/
+env/
+.venv/
+**/venv
+**/env
+
+# 2. Bỏ qua thư mục Dữ liệu
+data/
+**/data
+
+# 3. Bỏ qua Lịch sử Git (Kẻ tội đồ giấu mặt)
+.git/
+**/.git
+
+# 4. Bỏ qua mọi định dạng file siêu nặng (nếu có để quên)
+*.pcap
+*.csv
+*.gz
+*.zip
+*.tar
+*.log
+
+# 5. Bỏ qua Database và file AI
+*.db
+*.pkl
+alert.db
+ai_model.pkl
+
+# 6. Bỏ qua file rác Python
+__pycache__/
+*.pyc
+.env

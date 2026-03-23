@@ -65,3 +65,14 @@
 - Real-time WebSockets: Tích hợp thư viện `flask-socketio`, thay thế thẻ meta refresh bằng kết nối WebSocket thời gian thực cho Dashboard.
 ### Changed
 - Refactor logic của `SignatureBasedDetector` để tự động fallback về luật mặc định nếu file `rules.json` bị lỗi.
+
+
+
+## Phase 11: Deployment & Containerization 
+### Added
+- Thêm `Dockerfile` để thiết lập môi trường Linux `python:3.9-slim` tích hợp sẵn Tshark.
+- Thêm `docker-compose.yml` để khởi chạy đồng thời Engine và Dashboard thông qua 1 lệnh duy nhất.
+- Thêm `.dockerignore` tối ưu hóa triệt để Context Size khi build image.
+
+### Changed
+- Sửa đổi `src/config.py`: Tích hợp thư viện `shutil` và biến môi trường `os.environ` để code tự động tương thích và tìm đúng đường dẫn Tshark/Card mạng khi chạy trên môi trường Linux (Docker) lẫn Windows.

@@ -81,4 +81,14 @@ Dự án xây dựng hệ thống giám sát an ninh mạng (S.O.C) với khả 
 - [x] **Task 33:** **[AI Engine]** Model Persistence: Sử dụng `pickle` để lưu trữ mô hình AI (`ai_model.pkl`) xuống ổ cứng, giúp AI "nhớ" được dữ liệu thay vì học lại từ đầu mỗi lần khởi động.
 - [x] **Task 34:** **[Dashboard]** WebSocket Integration: Tích hợp `Flask-SocketIO` và Background Watcher Thread. Thay thế cơ chế auto-refresh lỗi thời bằng luồng đẩy dữ liệu Real-time mượt mà (không giật trang).
 
+*Last updated: 20/03/2026*
+
+
+## Phase 11: Deployment & Containerization (Mới hoàn thành)
+*Mục tiêu: Đóng gói toàn bộ hệ thống để triển khai "1-chạm" (1-click deployment) trên mọi môi trường.*
+
+- [x] **Task 35:** **[Infrastructure]** Dockerfile: Xây dựng bản thiết kế môi trường dựa trên `python:3.9-slim`, tự động hóa việc cài đặt Tshark và các thư viện phụ thuộc.
+- [x] **Task 36:** **[Infrastructure]** Docker Compose: Cấu hình `docker-compose.yml` để chạy song song 2 luồng `soc-engine` (Core) và `soc-dashboard` (Web), chia sẻ chung Volumes (`alert.db`, `ai_model.pkl`).
+- [x] **Task 37:** **[Optimization]** Tối ưu hóa quá trình Build: Thiết lập `.dockerignore` chặn thư mục `venv`, `.git` và các file rác, giúp thời gian build và dung lượng container giảm xuống mức tối thiểu (dưới 2 phút).
+
 *Last updated: 23/03/2026*
